@@ -1,0 +1,418 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathrsfs}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage[margin=2.3cm]{geometry}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{A Discrete Twin-Prime Dirac Operator: Exact Liouville Chirality, Cubic Spectral Isolation of Twin Primes, and Perron--Frobenius Amplification over Semiprimes}}
+
+\author{Leonardo Arzeno\thanks{ORCID: \texttt{0009-0006-0536-4673}. Lean~4 formalization (\texttt{DiracGemeos.lean}, 16 theorems, 0 \texttt{sorry}) and reproducibility scripts (\texttt{certifica\_paper7.py}; \texttt{dirac\_pf\_grande.py} and \texttt{dirac\_pf\_crivo.cpp} for the large-$X$ Perron--Frobenius table) accompany this preprint.}}
+
+\date{December 1, 2026 (revised December 3, 2026)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct and analyze a family of finite-dimensional self-adjoint discrete Dirac operators
+$\mathcal{D}(g) = \mathcal{D}_{\mathrm{mult}} + g\, T_2$ acting on $\ell^2(\{1, \dots, X\})$,
+coupling the prime-multiplication adjacency operator $\mathcal{D}_{\mathrm{mult}}$ (restricted to primes $p \ge X_0$ with arbitrary real weights $w_p$) to the additive shift $T_2$ ($n \leftrightarrow n+2$).
+Our main results are fourfold:
+\begin{enumerate}
+  \item \emph{Exact Liouville chirality and spectral pairing:} Taking the Liouville function $\gamma_5 = \mathrm{diag}(\lambda(n))$ ($\lambda(n) = (-1)^{\Omega(n)}$) as chirality operator, $\mathcal{D}_{\mathrm{mult}}$ satisfies the exact anticommutation relation $\{\mathcal{D}_{\mathrm{mult}}, \gamma_5\} = 0$. Consequently, the unperturbed spectrum comes in exact chiral pairs $\pm E_j$, all odd traces $\operatorname{Tr}(\mathcal{D}_{\mathrm{mult}}^{2k+1})$ vanish identically, and the chiral decomposition $T_2 = T_2^{\mathrm{diag}} + T_2^{\mathrm{off}}$ annihilates the opposite-parity sector ($PE/EP$) in the quadratic trace: $\operatorname{Tr}(\mathcal{D}_{\mathrm{mult}}^2 T_2^{\mathrm{off}}) = 0$.
+  \item \emph{Exact cubic spectral isolation of twin primes:} We prove that for every cutoff $X_0 \ge 6$, every $X \ge 1$, every weight function $w : \mathbb{N} \to \mathbb{R}$, and every coupling $g \in \mathbb{R}$, the cubic chiral-symmetry-breaking trace $\operatorname{Tr}(\mathcal{D}(g)^3)$ is strictly linear in $g$ and isolates twin primes identically:
+  \[
+    \operatorname{Tr}\!\big((\mathcal{D}_{\mathrm{mult}} + g\, T_2)^3\big)
+      = 6g\!\left(\sum_{\substack{X_0 \le p \le X-2 \\ p,\, p+2 \text{ prime}}} w_p w_{p+2}
+      + \sum_{\substack{p \ge X_0,\; p(p+2) \le X \\ p,\, p+2 \text{ prime}}} w_p w_{p+2}\right).
+  \]
+  Every semiprime--semiprime ($EE$), prime--semiprime ($PE/EP$), and composite--composite edge contributes \emph{identically zero}. This yields an exact spectral reformulation of the Twin Prime Conjecture (equivalent to counting the triangles of Lemma~\ref{lem:tri}).
+  \item \emph{Perron--Frobenius amplification and GOE level statistics:} Under first-order perturbation theory, $\sum_{E_j > 0} E_j^2 \Delta_j = \frac{1}{2}\operatorname{Tr}(\mathcal{D}_{\mathrm{mult}}^2 T_2^{\mathrm{diag}})$, where $\Delta_j = \langle \psi_j | T_2^{\mathrm{diag}} | \psi_j \rangle$. The Perron--Frobenius eigenmode $\psi_{\max}$ concentrates on the primes (uniformly at leading order) and suppresses $X_0$-rough semiprimes by $\sqrt{\pi(X)}$, producing a per-pair $PP/EE$ signal amplification of order $\pi(X)$ (exponent~$1$). The normalized ratio $(PP/EE)/\pi^*(X)$, with $\pi^*(X) = \pi(X) - \pi(X_0 - 1)$ and $X_0 = 7$, is not constant: it rises slowly from $0.209$ at $X = 16\,000$ ($388\times$ per pair) to $0.2354$ at $X = 10^{12}$ ($8.85 \times 10^{9}\times$ per pair), consistent with the star-graph limit $1/4$. The eigenvector is exact up to $X = 10^{8}$; beyond that a first-order closed form is used. Turning on $g > 0$ drives the bulk level-spacing ratios to the Gaussian Orthogonal Ensemble ($\langle r_n \rangle \approx 0.536$, vs.\ GOE $0.5307$).
+  \item \emph{Zero-twins contradiction test and parity-barrier diagnosis:} Removing all $PP$ edges above $X_0 \ge 6$ collapses $\operatorname{Tr}(\mathcal{D}(g)^3)$ identically to $0$, and drops $E_{\max}^2 \Delta_{\max}$ by $36\times$ (at $X=2000$, $X_0=5$, with the additive shift restricted to $n \ge X_0$), yet preserves self-adjointness via an exact internal-mode cancellation ($+2.6300 - 2.6300 = 0.0000$). We explain why no automatic spectral contradiction arises without an independent lower bound on $\Delta_{\max}$, and connect this barrier to quadratic/metaplectic obstructions over $\mathbb{Q}(i)$.
+\end{enumerate}
+All 16 algebraic, spectral, and arithmetic theorems are formally verified in Lean~4 (\texttt{DiracGemeos.lean}, Mathlib~\texttt{v4.32.2}, zero \texttt{sorry}, standard axioms only).
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+The parity barrier of Selberg~\cite{Selberg1949} and Bombieri~\cite{Bombieri1976} is the central obstruction separating sieve methods (such as Chen's theorem~\cite{Chen1973} and recent weighted refinements~\cite{LiLiu2026,Arzeno2026P6}) from the Twin Prime Conjecture (TPC). After removing all integers with a prime factor below $X^{1/3}$, every surviving pair $(n, n+2)$ has $\Omega(n), \Omega(n+2) \le 2$, splitting into four classes: $PP$ (twin primes, $\lambda(n)\lambda(n+2) = +1$), $EE$ (semiprime pairs, $\lambda(n)\lambda(n+2) = +1$), and $PE/EP$ ($\lambda(n)\lambda(n+2) = -1$). While parity-sensitive objects such as the Liouville function $\lambda(n) = (-1)^{\Omega(n)}$ distinguish primes from semiprimes, linear sieves and classical trace formulas based on second-order (Laplacian-type) operators erase the sign of $\lambda$ or fail to separate the $+1$ sector $PP$ from $EE$~\cite{Arzeno2026P1,Arzeno2026P4}.
+
+In mathematical physics, the canonical way to preserve a $\mathbb{Z}/2\mathbb{Z}$ grading without squaring it away is to replace a Laplacian $L = D^2$ by a first-order \emph{Dirac operator} $D$ anticommuting with a chirality involution $\gamma_5$~\cite{AtiyahSinger1968,Connes1999}. On the multiplicative semigroup $\mathbb{N}_{\ge 1}$, multiplication by any prime $p$ flips the Liouville parity $\lambda(p n) = -\lambda(n)$. Therefore, the symmetric prime-multiplication adjacency operator $\mathcal{D}_{\mathrm{mult}}$ naturally acts as a massless discrete Dirac operator with exact chirality $\gamma_5 = \mathrm{diag}(\lambda(n))$. Introducing the additive shift $T_2 : \delta_n \mapsto \delta_{n+2} + \delta_{n-2}$ as a perturbation of strength $g \in \mathbb{R}$ defines the \emph{discrete twin-prime Dirac operator}
+\begin{equation}\label{eq:D_def}
+  \mathcal{D}(g) \;=\; \mathcal{D}_{\mathrm{mult}} + g\, T_2 \qquad \text{on } \ell^2(\{1, \dots, X\}).
+\end{equation}
+
+The purpose of this paper is to prove that the lowest-order chiral-symmetry-breaking spectral invariant of $\mathcal{D}(g)$---namely $\operatorname{Tr}(\mathcal{D}(g)^3)$---achieves \emph{exact algebraic isolation} of twin primes, completely eliminating $EE$, $PE$, $EP$, and all composite pairs, and to analyze quantitatively what this operator does and does not overcome regarding the parity barrier. We state explicitly at the outset that this paper does \emph{not} prove the Twin Prime Conjecture; rather, it establishes a new exact spectral equivalence, formalizes every theorem without \texttt{sorry} in Lean~4, and diagnoses the precise analytic bottleneck that remains under a ``zero-twins'' contradiction test.
+
+\subsection{Definitions and Main Theorems}
+
+Fix integers $X \ge 1$, a prime cutoff $X_0 \ge 2$, and a real weight function $w : \mathbb{N} \to \mathbb{R}$. Work on $\mathbb{R}^{X+1}$ indexed by $i \in \{0, 1, \dots, X\}$ (with index $0$ isolated by zero entries, matching the Lean~4 type \texttt{Fin (X + 1)}). Define three $(X+1)\times(X+1)$ real matrices:
+\begin{itemize}
+  \item \emph{Chirality operator:} $(\gamma_5)_{i,j} = \lambda(i)\,\delta_{ij}$, where $\lambda(n) = (-1)^{\Omega(n)}$ ($\Omega(n)$ counting prime factors with multiplicity).
+  \item \emph{Multiplicative Dirac operator:} $(\mathcal{D}_{\mathrm{mult}})_{i,j} = w(p)$ whenever $1 \le i, j \le X$ and either $j = p i$ or $i = p j$ for a prime $p \ge X_0$, and $0$ otherwise.
+  \item \emph{Additive twin shift:} $(T_2)_{i,j} = 1$ whenever $1 \le i, j \le X$ and $|i - j| = 2$, and $0$ otherwise.
+\end{itemize}
+Set $\mathcal{D}(g) := \mathcal{D}_{\mathrm{mult}} + g\, T_2$, and decompose $T_2 = T_2^{\mathrm{diag}} + T_2^{\mathrm{off}}$ into its $\gamma_5$-commuting and $\gamma_5$-anticommuting components:
+\begin{equation}\label{eq:T2_decomp}
+  T_2^{\mathrm{diag}} := \frac{1}{2}\big(T_2 + \gamma_5 T_2 \gamma_5\big), \qquad
+  T_2^{\mathrm{off}} := \frac{1}{2}\big(T_2 - \gamma_5 T_2 \gamma_5\big).
+\end{equation}
+
+\begin{theorem}[Exact Liouville chirality and annihilation of $PE/EP$; Lean~4 verified]\label{thm:chirality}
+For all $X \ge 1$, $X_0 \ge 2$, and $w : \mathbb{N} \to \mathbb{R}$:
+\begin{enumerate}
+  \item $\mathcal{D}_{\mathrm{mult}}$ and $T_2$ are symmetric, $\gamma_5^2 = I$, and $\{\mathcal{D}_{\mathrm{mult}}, \gamma_5\} = \mathcal{D}_{\mathrm{mult}}\gamma_5 + \gamma_5\mathcal{D}_{\mathrm{mult}} = 0$.
+  \item If $\mathcal{D}_{\mathrm{mult}} v = E v$, then $\mathcal{D}_{\mathrm{mult}}(\gamma_5 v) = -E (\gamma_5 v)$.
+  \item $\operatorname{Tr}(\mathcal{D}_{\mathrm{mult}}^{2k+1}) = 0$ for every integer $k \ge 0$.
+  \item $\operatorname{Tr}(\mathcal{D}_{\mathrm{mult}}^2\, T_2^{\mathrm{off}}) = 0$; hence opposite-parity edges ($PE$, $EP$) decouple identically from the quadratic--additive trace.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact cubic spectral isolation of twin primes; Lean~4 verified]\label{thm:cubic}
+Let $X \ge 1$, $X_0 \ge 6$, $w : \mathbb{N} \to \mathbb{R}$, and $g \in \mathbb{R}$. Then $\operatorname{Tr}(\mathcal{D}(g)^3)$ is strictly linear in $g$ and satisfies
+\begin{equation}\label{eq:cubic_exact}
+  \operatorname{Tr}\!\big((\mathcal{D}_{\mathrm{mult}} + g\, T_2)^3\big)
+  \;=\; 6g\!\left(
+    \sum_{\substack{X_0 \le p \le X - 2 \\ p,\, p+2 \text{ prime}}} w(p)\, w(p+2)
+    \;+\;
+    \sum_{\substack{p \ge X_0,\; p(p+2) \le X \\ p,\, p+2 \text{ prime}}} w(p)\, w(p+2)
+  \right).
+\end{equation}
+In particular, every $EE$ (semiprime--semiprime), $PE/EP$, and composite--composite edge contributes identically zero to $\operatorname{Tr}(\mathcal{D}(g)^3)$.
+\end{theorem}
+
+\begin{corollary}[Zero-twins criterion and spectral equivalence of TPC; Lean~4 verified]\label{cor:equiv}
+If $X_0 \ge 6$, $w(p) > 0$ for all $p$, and $g > 0$, then
+\begin{equation}\label{eq:zero_iff}
+  \operatorname{Tr}\!\big(\mathcal{D}(g)^3\big) = 0
+  \;\Longleftrightarrow\;
+  \nexists\, p \in [X_0, X-2] \text{ such that } p \text{ and } p+2 \text{ are both prime.}
+\end{equation}
+Consequently, the Twin Prime Conjecture holds if and only if for every $X_0 \ge 6$ there exists $X > X_0$ such that $\operatorname{Tr}((\mathcal{D}_{\mathrm{mult}}^{(X_0, X)} + T_2^{(X)})^3) > 0$ (for unit weights $w \equiv 1$).
+\end{corollary}
+
+\begin{theorem}[Quadratic sign over {$\mathbb{Z}[i]$} and metaplectic tie; Lean~4 verified]\label{thm:meta}
+\begin{enumerate}
+  \item For every prime $p \ge 3$, $p(p+2) \equiv 3 \pmod 4$; hence for every odd twin-prime pair $(p, p+2)$, $\chi_4(p)\chi_4(p+2) = -1$ (exactly one prime splits and one remains inert in $\mathbb{Z}[i]$).
+  \item On an odd-prime-order $\ell \ge 3$ metaplectic cover, the proportion $1/(\ell - 1)^2$ of split$\times$split semiprimes carrying primitive order-$\ell$ characters cancels their multiplicity weight $(\ell - 1)^2$ identically: $((\ell-1)^2)^{-1}(\ell-1)^2 = 1$.
+\end{enumerate}
+\end{theorem}
+
+\noindent Item~(2) is an arithmetic tautology ($x^{-1}x = 1$); it records the bookkeeping of Section~\ref{sec:conv} and carries no analytic content.
+
+\section{Exact Liouville Chirality and Chiral Decomposition}
+
+The fundamental identity $\Omega(p n) = \Omega(n) + 1$ for any prime $p$ and $n \ge 1$ gives $\lambda(pn) = -\lambda(n)$. Since every nonzero off-diagonal entry $(\mathcal{D}_{\mathrm{mult}})_{i,j}$ links integers whose ratio is prime, we have $\lambda(j) = -\lambda(i)$ whenever $(\mathcal{D}_{\mathrm{mult}})_{i,j} \neq 0$, whence
+\[
+  (\mathcal{D}_{\mathrm{mult}}\gamma_5 + \gamma_5\mathcal{D}_{\mathrm{mult}})_{i,j}
+  = (\mathcal{D}_{\mathrm{mult}})_{i,j}\big(\lambda(j) + \lambda(i)\big) = 0.
+\]
+Conjugating powers of $\mathcal{D}_{\mathrm{mult}}$ by $\gamma_5$ yields $\gamma_5 \mathcal{D}_{\mathrm{mult}}^m \gamma_5 = (-1)^m \mathcal{D}_{\mathrm{mult}}^m$. Taking traces and using cyclicity with $\gamma_5^2 = I$, we immediately obtain $\operatorname{Tr}(\mathcal{D}_{\mathrm{mult}}^{2k+1}) = -\operatorname{Tr}(\mathcal{D}_{\mathrm{mult}}^{2k+1}) = 0$.
+
+Similarly, $T_2^{\mathrm{off}}$ obeys $\gamma_5 T_2^{\mathrm{off}} \gamma_5 = -T_2^{\mathrm{off}}$, whereas $\mathcal{D}_{\mathrm{mult}}^2$ commutes with $\gamma_5$. Cyclicity of the trace then forces
+\[
+  \operatorname{Tr}(\mathcal{D}_{\mathrm{mult}}^2 T_2^{\mathrm{off}})
+  = \operatorname{Tr}\!\big((\gamma_5 \mathcal{D}_{\mathrm{mult}}^2 \gamma_5)(\gamma_5 T_2^{\mathrm{off}} \gamma_5)\big)
+  = -\operatorname{Tr}(\mathcal{D}_{\mathrm{mult}}^2 T_2^{\mathrm{off}}) = 0.
+\]
+In the language of sieve classes, $T_2^{\mathrm{diag}}$ supports the same-parity pairs ($PP$, $EE$, and higher even-difference $\Omega$ pairs) while $T_2^{\mathrm{off}}$ supports opposite-parity pairs ($PE$, $EP$). Thus chirality alone eliminates $PE$ and $EP$ from the quadratic--additive trace, leaving only $T_2^{\mathrm{diag}}$.
+
+\begin{remark}[Witten index]
+Because nonzero eigenvalues of $\mathcal{D}_{\mathrm{mult}}$ occur in $\pm E$ pairs linked by $\gamma_5$, the Witten index $\operatorname{Tr}(\gamma_5)$ on $\{1, \dots, X\}$ equals the Liouville summatory function $L(X) = \sum_{n=1}^X \lambda(n)$, whose zero-mode excess is governed by the Riemann Hypothesis ($L(X) = O_\varepsilon(X^{1/2+\varepsilon})$).
+\end{remark}
+
+\section{Triangle Classification and Proof of Cubic Spectral Isolation}
+
+Expanding $(\mathcal{D}_{\mathrm{mult}} + g T_2)^3$ and taking traces using cyclicity gives
+\begin{equation}\label{eq:cube_expand}
+  \operatorname{Tr}(\mathcal{D}(g)^3)
+  = \operatorname{Tr}(\mathcal{D}_{\mathrm{mult}}^3)
+  + 3g\operatorname{Tr}(\mathcal{D}_{\mathrm{mult}}^2 T_2)
+  + 3g^2\operatorname{Tr}(\mathcal{D}_{\mathrm{mult}} T_2^2)
+  + g^3\operatorname{Tr}(T_2^3).
+\end{equation}
+We establish that three of the four terms vanish identically for $X_0 \ge 6$:
+\begin{itemize}
+  \item $\operatorname{Tr}(\mathcal{D}_{\mathrm{mult}}^3) = 0$ by Theorem~\ref{thm:chirality}(3) ($k=1$).
+  \item $\operatorname{Tr}(T_2^3) = 0$ for all $X$: a triangle in $T_2$ requires integers $i, j, k$ with $|i-j|=|j-k|=|k-i|=2$, which is impossible since $\pm 2 \pm 2 \pm 2 \in \{\pm 6, \pm 2\} \neq 0$.
+  \item $\operatorname{Tr}(\mathcal{D}_{\mathrm{mult}} T_2^2) = 0$ for $X_0 \ge 6$: $(T_2^2)_{i,j} \neq 0$ implies $|i - j| \in \{0, 4\}$, whereas $(\mathcal{D}_{\mathrm{mult}})_{i,j} \neq 0$ implies $\max(i,j) = p\min(i,j)$ with $p \ge X_0 \ge 6$, so $|i-j| = (p-1)\min(i,j) \ge 5 > 4$ (the boundary solutions $(1,5)$, $(2,6)$, $(4,8)$ require $p \in \{2, 3, 5\}$ and are excluded by $X_0 \ge 6$).
+\end{itemize}
+
+It remains to classify all triples $(a, b, c)$ with $1 \le a, b, c \le X$, $c = a + 2$ (the reversed orientation $a = c + 2$ gives an equal sum by symmetry), and nonzero multiplicative edges $(a,b)$ and $(b,c)$ using primes $\ge X_0 \ge 6$. There are four possible edge orientations:
+
+\begin{lemma}[Exact triangle classification; \texttt{triangle\_classification} in Lean~4]\label{lem:tri}
+Assume $X_0 \ge 6$, $a + 2 = c$, and $(\mathcal{D}_{\mathrm{mult}})_{a,b} \neq 0$, $(\mathcal{D}_{\mathrm{mult}})_{b,c} \neq 0$. Then $a$ and $a+2$ are both primes $\ge X_0$, and either $b = 1$ or $b = a(a+2)$.
+\end{lemma}
+
+\begin{proof}
+Write $x \to y$ for an upward prime edge $y = p x$ ($p \ge X_0 \ge 6$ prime).
+\begin{enumerate}
+  \item \emph{Up--Up ($a \to b \to c$):} $c = p q a \ge 36 a > a + 2$, impossible.
+  \item \emph{Down--Down ($c \to b \to a$):} $a > b > c$, contradicting $a + 2 = c$.
+  \item \emph{Down--Up (``$\mathrm{V}$''-triangle, $b \to a$ and $b \to c$):} $a = p b$ and $c = q b$ with $p < q$, so $(q - p) b = 2$. Thus $b \in \{1, 2\}$. If $b = 2$ then $q - p = 1$, impossible because all primes $\ge 6$ are odd. Hence $b = 1$, $a = p$, and $c = q = p + 2$ are twin primes $\ge X_0$.
+  \item \emph{Up--Down (``$\Lambda$''-triangle, $a \to b$ and $c \to b$):} $b = q a = p (a + 2)$ with $p < q$, so $(q - p) a = 2p$. Since $p, q$ are distinct primes, $\gcd(p, q - p) = 1$, forcing $p \mid a$. Writing $a = k p$ yields $(q - p) k = 2$, so $k \in \{1, 2\}$. Again $k = 2$ forces $q - p = 1$ (impossible for odd primes). Thus $k = 1$, giving $a = p$, $c = q = p + 2$, and $b = p(p+2)$. \qedhere
+\end{enumerate}
+\end{proof}
+
+Summing over both orientations ($a+2 = c$ and $c+2 = a$) multiplies each ``$\mathrm{V}$''-triangle ($b=1$, weight $w(p)w(p+2)$) and each ``$\Lambda$''-triangle ($b = p(p+2) \le X$, weight $w(p)w(p+2)$) by $2$, and inserting into~\eqref{eq:cube_expand} multiplies by $3g$, yielding the factor $6g$ of Theorem~\ref{thm:cubic}. Corollary~\ref{cor:equiv} follows immediately because $w(p)w(p+2) > 0$ for every twin-prime pair when $w > 0$, so the sum vanishes if and only if both index sets are empty.
+
+\section{Perron--Frobenius Amplification of $PP$ over $EE$ and GOE Chaos}
+
+Let $\{(\pm E_j, \psi_j, \gamma_5 \psi_j)\}_{E_j > 0}$ be an orthonormal chiral eigenbasis of $\mathcal{D}_{\mathrm{mult}}$. Under the perturbation $\mathcal{D}(g) = \mathcal{D}_{\mathrm{mult}} + g\, T_2$, first-order degenerate/non-degenerate Rayleigh--Schr\"odinger perturbation theory yields for every positive mode $E_j > 0$:
+\begin{equation}\label{eq:first_order}
+  \delta(+E_j) = g\,\langle \psi_j \mid T_2 \mid \psi_j \rangle, \qquad
+  \delta(-E_j) = g\,\langle \gamma_5\psi_j \mid T_2 \mid \gamma_5\psi_j \rangle.
+\end{equation}
+Because $\gamma_5 T_2^{\mathrm{diag}} \gamma_5 = T_2^{\mathrm{diag}}$ and $\gamma_5 T_2^{\mathrm{off}} \gamma_5 = -T_2^{\mathrm{off}}$, the \emph{chiral asymmetry shift} of the pair $(\pm E_j)$ is purely governed by $T_2^{\mathrm{diag}}$:
+\begin{equation}\label{eq:delta_j}
+  \delta(+E_j) + \delta(-E_j) \;=\; 2g\,\Delta_j, \qquad
+  \Delta_j \;:=\; \langle \psi_j \mid T_2^{\mathrm{diag}} \mid \psi_j \rangle.
+\end{equation}
+Differentiating $\operatorname{Tr}(\mathcal{D}(g)^3) = \sum_\alpha E_\alpha(g)^3$ at $g = 0$ (where zero modes contribute $O(g^3)$) gives the exact mode-by-mode chiral balance law:
+\begin{equation}\label{eq:balance}
+  \sum_{E_j > 0} E_j^2\, \Delta_j \;=\; \frac{1}{2}\operatorname{Tr}(\mathcal{D}_{\mathrm{mult}}^2 T_2^{\mathrm{diag}})
+  \;=\; \sum_{PP \in [X_0, X]} w_p w_{p+2} + \sum_{p(p+2) \le X} w_p w_{p+2}.
+\end{equation}
+
+\subsection{Asymptotic Perron--Frobenius Scaling (Exponent $1$)}
+
+Take unit weights $w_p = 1$ ($p \ge X_0$). The connected component of $n = 1$ in $\mathcal{D}_{\mathrm{mult}}$ is a bipartite nonnegative graph whose hub $n = 1$ has degree $\pi^*(X) := \pi(X) - \pi(X_0 - 1) \sim X / \log X$. By the Perron--Frobenius theorem, its unique largest eigenvalue $E_{\max} \approx \sqrt{\pi^*(X)}$ has a strictly positive eigenvector $\psi_{\max}$ satisfying:
+\begin{itemize}
+  \item $\psi_{\max}(1) \approx \frac{1}{\sqrt{2}}$;
+  \item for every prime $p \in [X_0, X]$, $\psi_{\max}(p) \approx \frac{1}{\sqrt{2\pi^*(X)}}$;
+  \item for every $X_0$-rough semiprime $e = q_1 q_2 \le X$ ($q_1 \neq q_2$), the eigenvalue equation $E_{\max}\psi_{\max}(e) = \psi_{\max}(q_1) + \psi_{\max}(q_2)$ forces $\psi_{\max}(e) \approx \frac{2}{E_{\max}\sqrt{2\pi^*(X)}} \approx \frac{\sqrt{2}}{\pi^*(X)}$.
+\end{itemize}
+Consequently, in the Perron--Frobenius contribution $E_{\max}^2 \Delta_{\max}$, each twin-prime pair $PP$ carries weight $2 E_{\max}^2 \psi_{\max}(p)\psi_{\max}(p+2) \approx 1$, whereas each $X_0$-rough semiprime pair $EE$ carries weight $2 E_{\max}^2 \psi_{\max}(e)\psi_{\max}(e+2) \approx 4 / \pi^*(X)$. Thus the per-pair $PP/EE$ amplification is of order $\pi(X)$ (exponent~$1$). We write
+\begin{equation}\label{eq:pf_law}
+  \frac{\text{per-pair } PP \text{ weight in } E_{\max}^2\Delta_{\max}}{\text{per-pair } EE \text{ weight in } E_{\max}^2\Delta_{\max}}
+  \;=:\; c(X)\, \pi^*(X),
+\end{equation}
+so that the star-graph approximation above gives $c(X) \approx 1/4$.
+Table~\ref{tab:pf} records the measurement up to $X = 16\,000$ ($X_0 = 7$): $PP$ is amplified over $EE$ by \textbf{$388.4\times$} per pair at $X = 16\,000$ even when $\#EE = 326 > \#PP = 282$. On this range the normalized ratio $c(X)$ stays near $0.208$ for $X \ge 2\,000$, but it is not a constant: Section~\ref{sec:pf_first_order} extends the measurement to $X = 10^{12}$, where $c(X) = 0.2354$.
+
+\begin{table}[t]
+\centering
+\caption{Perron--Frobenius per-pair amplification of $PP$ over $EE$ in $E_{\max}^2 \Delta_{\max}$ ($X_0 = 7$, unit weights), certified by \texttt{certifica\_paper7.py}.}
+\label{tab:pf}
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$X$ & $\pi^*(X)$ & $\#PP$ & $\#EE$ & $E_{\max}$ & $\text{wt}/PP$ & $\text{wt}/EE$ & Ratio $PP/EE$ & $\text{Ratio}/\pi^*(X)$ \\
+\midrule
+$1\,000$ & $165$ & $33$ & $11$ & $12.943$ & $1.0309$ & $0.026980$ & $38.2\times$ & $0.2316$ \\
+$2\,000$ & $300$ & $59$ & $29$ & $17.412$ & $1.0219$ & $0.016255$ & $62.9\times$ & $0.2096$ \\
+$4\,000$ & $547$ & $101$ & $68$ & $23.466$ & $1.0144$ & $0.009016$ & $112.5\times$ & $0.2057$ \\
+$8\,000$ & $1\,004$ & $173$ & $162$ & $31.752$ & $1.0093$ & $0.004836$ & $208.7\times$ & $0.2079$ \\
+$16\,000$ & $1\,859$ & $282$ & $326$ & $43.169$ & $1.0063$ & $0.002591$ & $\mathbf{388.4\times}$ & $\mathbf{0.2089}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{First-Order Form of $\psi_{\max}$ and the Drift of $c(X)$}\label{sec:pf_first_order}
+
+Write $\psi_{\max}(n) = a\, U(n)\, E_{\max}^{-\Omega(n)}$ with $a = \psi_{\max}(1)$ and $U(1) = 1$. For unit weights the eigenvalue equation becomes
+\begin{equation}\label{eq:U_exact}
+  U(n) \;=\; \sum_{p \mid n} U(n/p) \;+\; \frac{1}{E_{\max}^2} \sum_{\substack{r \ge X_0 \text{ prime} \\ r n \le X}} U(r n),
+  \qquad E_{\max}^2 = \sum_{X_0 \le p \le X} U(p),
+\end{equation}
+where $p$ runs over the distinct primes dividing $n$. Let $d(y)$ be the number of primes in $[X_0, y]$, so that $d(X) = \pi^*(X)$, and put $\rho(n) = d(X/n)/\pi^*(X)$. In~\eqref{eq:U_exact} we drop the sums over products of three primes, replace $U(r)$ by $1$ for the primes $r$ that appear inside the remaining sums, and replace $E_{\max}^2$ by $\pi^*(X)$. This gives the closed first-order form
+\begin{equation}\label{eq:U_first}
+\begin{aligned}
+  U(q) &= \frac{1 + \rho(q)}{1 - \rho(q) + [q^2 \le X]/\pi^*(X)}, \\
+  U(q_1 q_2) &= \frac{\big(U(q_1) + U(q_2)\big)\big(1 + \rho(q_1 q_2)\big) + 2\rho(q_1 q_2)}{1 - \rho(q_1 q_2)} \qquad (q_1 \ne q_2), \\
+  U(q^2) &= \frac{U(q)\big(1 + \rho(q^2)\big) + \rho(q^2)}{1 - \rho(q^2)},
+\end{aligned}
+\end{equation}
+for primes $q, q_1, q_2 \ge X_0$. Since a $PP$ pair weighs $2a^2\, U(p)\,U(p+2)$ and an $EE$ pair weighs $2a^2\, U(e)\,U(e+2)/E_{\max}^2$, the normalized ratio of~\eqref{eq:pf_law} is
+\begin{equation}\label{eq:c_first}
+  c(X) \;=\; \frac{E_{\max}^2}{\pi^*(X)} \cdot \frac{\langle U(p)\,U(p+2) \rangle_{PP}}{\langle U(e)\,U(e+2) \rangle_{EE}}
+  \;\approx\; \frac{\langle U(p)\,U(p+2) \rangle_{PP}}{\langle U(e)\,U(e+2) \rangle_{EE}},
+\end{equation}
+the averages being taken over the $PP$ and the $EE$ pairs up to $X$; the equality is exact, and the approximation is the first-order form~\eqref{eq:U_first}.
+
+A prime $q > X/X_0$ has $\rho(q) = 0$ and $U(q) = 1$, and $\langle U(p)\,U(p+2)\rangle_{PP}$ is $1.0087$ at $X = 16\,000$ and $1 + 10^{-9}$ at $X = 10^{12}$. The star-graph value $U \equiv 1$ on the primes, which gives $U(e) = 2$ and $c = 1/4$, is therefore corrected almost entirely through the small prime factors of the semiprimes. Since $\rho(q) \approx 1/q$, at $X = 10^{12}$ one finds $U(7) = 1.3645$, $U(11) = 1.2221$, $U(13) = 1.1862$, and $\langle U(e)\,U(e+2)\rangle_{EE} = 4.2476$ instead of $4$.
+
+Table~\ref{tab:pf_large} extends the measurement to $X = 10^{12}$ ($X_0 = 7$, unit weights). Up to $X = 10^8$ the Perron--Frobenius eigenvector is exact: it is computed by a sparse eigensolver on the connected component of $n = 1$, which consists of the $X_0$-rough integers. We did not prove an error bound for~\eqref{eq:U_first}. Against the exact eigenvector, its relative error in $c(X)$ is $1.25 \times 10^{-4}$ at $X = 16\,000$, $7.15 \times 10^{-5}$ at $10^5$, $1.20 \times 10^{-5}$ at $10^6$, $1.55 \times 10^{-6}$ at $10^7$ and $1.94 \times 10^{-7}$ at $10^8$. The rows $X \ge 10^9$ use~\eqref{eq:U_first}, evaluated by a segmented sieve over the $X_0$-rough residue classes modulo $30$ that records $\Omega$ and the least prime factor of $n$ and of $n+2$; the pair counts in these rows are exact. As a check on the sieve, $\#PP = \pi_2(X) - 2$ for every $X = 10^5, \dots, 10^{12}$, where $\pi_2$ counts twin-prime pairs~\cite{OEISA007508} and the two pairs $(3,5)$, $(5,7)$ are excluded by $X_0 = 7$.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Perron--Frobenius amplification up to $X = 10^{12}$ ($X_0 = 7$, unit weights). ``Exact'' is $c(X)$ from the exact eigenvector (\texttt{dirac\_pf\_grande.py}). ``First order'' is $c(X)$ from~\eqref{eq:U_first} and~\eqref{eq:c_first}, by the same script up to $10^8$ and by \texttt{dirac\_pf\_crivo.cpp} from $10^9$ on; $\langle UU\rangle_{EE}$ is the first-order average $\langle U(e)\,U(e+2)\rangle_{EE}$. The pair counts are exact in every row.}
+\label{tab:pf_large}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$X$ & $\pi^*(X)$ & $\#PP$ & $\#EE$ & $\langle UU\rangle_{EE}$ & $c(X)$ exact & $c(X)$ first order & Ratio $PP/EE$ \\
+\midrule
+$16\,000$ & $1\,859$ & $282$ & $326$ & $4.8270$ & $0.208935$ & $0.208961$ & $3.884 \times 10^{2}$ \\
+$10^{5}$ & $9\,589$ & $1\,222$ & $2\,159$ & $4.6522$ & $0.215414$ & $0.215430$ & $2.066 \times 10^{3}$ \\
+$10^{6}$ & $78\,495$ & $8\,167$ & $20\,821$ & $4.4929$ & $0.222650$ & $0.222652$ & $1.748 \times 10^{4}$ \\
+$10^{7}$ & $664\,576$ & $58\,978$ & $190\,823$ & $4.4046$ & $0.227047$ & $0.227047$ & $1.509 \times 10^{5}$ \\
+$10^{8}$ & $5\,761\,452$ & $440\,310$ & $1\,718\,035$ & $4.3493$ & $0.229926$ & $0.229926$ & $1.325 \times 10^{6}$ \\
+$10^{9}$ & $50\,847\,531$ & $3\,424\,504$ & $15\,434\,141$ & $4.3116$ & --- & $0.231931$ & $1.179 \times 10^{7}$ \\
+$10^{10}$ & $455\,052\,508$ & $27\,412\,677$ & $138\,876\,686$ & $4.2844$ & --- & $0.233406$ & $1.062 \times 10^{8}$ \\
+$10^{11}$ & $4\,118\,054\,810$ & $224\,376\,046$ & $1\,253\,929\,647$ & $4.2638$ & --- & $0.234533$ & $9.658 \times 10^{8}$ \\
+$10^{12}$ & $37\,607\,912\,015$ & $1\,870\,585\,218$ & $11\,370\,049\,105$ & $4.2476$ & --- & $0.235425$ & $8.854 \times 10^{9}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The normalized ratio is not constant: $c(X)$ rises from $0.2089$ at $X = 16\,000$ to $0.2354$ at $X = 10^{12}$, where one $PP$ pair outweighs one $EE$ pair by a factor $8.85 \times 10^{9}$ while $\#EE = 6.08\,\#PP$. The values are consistent with a slow approach to the star-graph limit: $1/4 - c(X)$ decreases from $0.041$ to $0.0146$, by about $6\%$ per decade at the upper end. We do not prove that $c(X) \to 1/4$.
+
+\subsection{Transition to GOE Quantum Chaos}
+
+While the unperturbed operator $\mathcal{D}_{\mathrm{mult}}$ is highly structured and degenerate (a sparse tree-like divisibility graph), turning on the non-commuting additive shift $g T_2$ breaks integrability and induces level repulsion in the bulk spectrum. Measuring the consecutive spacing ratio $r_n = \min(s_n, s_{n+1}) / \max(s_n, s_{n+1})$ on the bulk positive spectrum of $\mathcal{D}(g)$ at $X = 1\,500$ ($X_0 = 2$, weights $w_p = 1/\sqrt{p}$) yields $\langle r_n \rangle = 0.5103$ ($g = 0.05$), $0.5387$ ($g = 0.20$), and $0.5361$ ($g = 0.50$), closely matching the Gaussian Orthogonal Ensemble (GOE) benchmark $\langle r \rangle_{\mathrm{GOE}} = 0.5307$ (vs.\ Poisson $0.3863$ and GUE $0.5996$), consistent with real-symmetric time-reversal-invariant quantum chaos (Figure~\ref{fig:dirac}(c)).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_paper7_dirac.png}
+\caption{Certified spectral diagnostics of the discrete twin-prime Dirac operator $\mathcal{D}(g) = \mathcal{D}_{\mathrm{mult}} + g T_2$ (generated by \texttt{certifica\_paper7.py}).
+(a)~Mode-by-mode chiral shift $E_j^2 \Delta_j$ at $X=2000, X_0=5$ ($60\;PP$ vs.\ $57\;EE$): the Perron--Frobenius mode carries $+64.55$ in the real world ($99.3\%$ of the total $+65.0$), collapsing $36\times$ to $+1.79$ under ``Zero-Twins'', where lower modes cancel it identically to $0.000$.
+(b)~Per-pair Perron--Frobenius ratio $PP/EE$ against $\pi^*(X)$ for $X \le 16\,000$, with the line $0.208\,\pi^*(X)$ fitted on that range; Table~\ref{tab:pf_large} shows that this slope is not an asymptotic constant.
+(c)~Bulk level-spacing ratio distribution $P(r)$ at $X=1500, g=0.5$ matching the GOE Wigner surmise.
+(d)~Strict linearity of $\operatorname{Tr}(\mathcal{D}(g)^3)$ in $g$ at $X=1000, X_0=7$: completely invariant to removing all $EE$ or $PE/EP$ edges, and collapsing identically to $0$ when $PP$ edges are removed.}
+\label{fig:dirac}
+\end{figure}
+
+\section{The Zero-Twins Contradiction Test and Parity-Barrier Diagnosis}
+
+To test whether chiral symmetry breaking in $\mathcal{D}(g)$ yields an internal contradiction against the negation of TPC, we explicitly construct the \emph{Zero-Twins operator} $\mathcal{D}^{\mathrm{zero}}(g) = \mathcal{D}_{\mathrm{mult}} + g\, T_2^{\mathrm{zero}}$, obtained by deleting all twin-prime edges $(p, p+2)$ with $p \ge X_0$ from $T_2$ while leaving every $EE$, $PE$, $EP$, and composite edge untouched.
+
+At $X = 2\,000$, $X_0 = 5$ (301 primes, $60\;PP$ pairs, $57\;EE$ $5$-rough pairs, 400 positive eigenmodes with $E_{\max} = 17.4800$), Table~\ref{tab:zero} records the exact spectral comparison between the Real and Zero-Twins worlds:
+
+\begin{table}[t]
+\centering
+\caption{Real vs.\ Zero-Twins spectral observables at $X = 2\,000$, $X_0 = 5$ ($60\;PP$ vs.\ $57\;EE$, unit weights). In this experiment the additive shift is restricted to indices $n \ge X_0$, i.e.\ $(T_2)_{i,j} = 1$ for $X_0 \le i, j \le X$, $|i - j| = 2$. With the full shift $T_2$ on $\{1, \dots, X\}$ and $X_0 = 5$, the path $1 \to 3 \to 5$ adds $\operatorname{Tr}(\mathcal{D}_{\mathrm{mult}} T_2^2) = 2$, and the traces become $196.5$ / $1.5$ (cubic) and $109\,983.75$ / $11\,445.625$ (quintic); Theorem~\ref{thm:cubic} requires $X_0 \ge 6$.}
+\label{tab:zero}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Spectral observable & Real ($60\;PP + 57\;EE$) & Zero-Twins ($0\;PP + 57\;EE$) \\
+\midrule
+Total chiral balance $\sum_{E_j > 0} E_j^2 \Delta_j$ & $+65.000000$ & $\mathbf{0.000000}$ \\
+Perron--Frobenius shift $\Delta_{\max}$ & $+0.211260$ & $+0.005870$ \\
+Perron--Frobenius contribution $E_{\max}^2 \Delta_{\max}$ & $+64.5507$ & $+1.7934$ \\
+Top 5 modes $\sum_{j=1}^5 E_j^2 \Delta_j$ & $+71.8385$ & $+2.6300$ \\
+Remaining 395 internal modes $\sum_{j=6}^{400} E_j^2 \Delta_j$ & $-6.8385$ & $\mathbf{-2.6300}$ \\
+Finite cubic trace $\operatorname{Tr}(\mathcal{D}(0.5)^3)$ & $+195.0000$ & $\mathbf{0.0000}$ \\
+Finite quintic trace $\operatorname{Tr}(\mathcal{D}(0.5)^5)$ & $+106\,195.00$ & $+7\,807.50$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Why no automatic contradiction arises.}
+Table~\ref{tab:zero} and Figure~\ref{fig:dirac}(a) expose the exact mathematical anatomy of the barrier:
+\begin{enumerate}
+  \item In the Zero-Twins world, the $57$ surviving $EE$ pairs still push the top five eigenmodes slightly positive ($+2.6300$, including $+1.7934$ on the Perron--Frobenius mode).
+  \item Because $\operatorname{Tr}(\mathcal{D}_{\mathrm{mult}}^2 T_2^{\mathrm{zero}}) = 0$ identically, the remaining $395$ internal eigenmodes compensate this push to machine precision ($-2.6300$, total $0.000000$).
+  \item Crucially, $\mathcal{D}^{\mathrm{zero}}(g)$ remains a completely valid real symmetric matrix with smooth real eigenvalues; no spectral positivity, reality, or norm axiom is violated. In fifth order, $\operatorname{Tr}(\mathcal{D}^{\mathrm{zero}}(0.5)^5) = +7\,807.50 > 0$ survives via $EE$ pentagons $1 \to q_1 \to q_1 q_2 \xrightarrow{+2} r_1 r_2 \to r_1 \to 1$.
+\end{enumerate}
+Therefore, turning Theorem~\ref{thm:cubic} into a proof of TPC requires a \emph{position-basis-independent} analytic lower bound showing that $\Delta_{\max} = \langle \psi_{\max} | T_2^{\mathrm{diag}} | \psi_{\max} \rangle \gg \#EE / \pi(X)^2$ (equivalently, controlling the spectral sum $\sum_j E_j^2 \Delta_j$ to error $o(X/\log^2 X)$). Because $\psi_{\max}$ is essentially the normalized prime indicator vector, we expect any such bound to require breaking the parity barrier (heuristically, detecting sign cancellation in $\lambda(n)\lambda(n+2)$, as in Chowla's conjecture at $k = 2$~\cite{Tao2016}); we do not prove this equivalence.
+
+\section{Convergent Parity Obstructions and Quantitative Exponents}\label{sec:conv}
+
+It is illuminating to compare the chiral obstruction in $\mathcal{D}(g)$ with two complementary automorphic tests performed on the same $P(X^{1/3})$-filtered bilinear pairs ($p+2 \in \{PP, PE, EE\}$):
+\begin{itemize}
+  \item \emph{Quadratic/GGP shift over $\mathbb{Q}(i)$:} By Theorem~\ref{thm:meta}(1), every odd twin-prime pair satisfies $\chi_4(p)\chi_4(p+2) = -1$, placing $(p, p+2)$ on opposite sides of the splitting of $\mathbb{Q}(i)$. However, a shifted Gross--Prasad period $|\mathcal{P}_{+2}(\chi)|^2$ on $(U(2,2), U(2))$ over $\mathbb{Q}(i)$ depends only on local splitting data modulo $4$, which does not distinguish a prime $q$ from a semiprime $r_1 r_2$ with $\chi_4(r_1 r_2) = \chi_4(q)$.
+  \item \emph{Metaplectic cover of odd prime order $\ell \ge 3$:} Testing the existence of a primitive order-$\ell$ character modulo $n$ kills a fraction $\frac{\ell - 2}{\ell - 1}$ of $PE$ pairs individually without factoring ($47.8\%$ at $\ell = 3$ while keeping $100\%$ of $PP$ alive), because a semiprime $r_1 r_2$ requires $r_1 \equiv r_2 \equiv 1 \pmod \ell$. Yet every surviving split$\times$split semiprime carries multiplicity $(\ell - 1)^2$ instead of $(\ell - 1)$, and by Theorem~\ref{thm:meta}(2) the linear mean ties identically: $((\ell-1)^2)^{-1}(\ell-1)^2 = 1$.
+\end{itemize}
+
+Table~\ref{tab:exponents} summarizes the exact exponents achieved across our program, cleanly separating \emph{spectral-operator exponents} from \emph{unconditional analytic sieve exponents}:
+
+\begin{table}[t]
+\centering
+\small
+\caption{Summary of exponents achieved across the discrete Dirac operator and the unconditional sieve campaign.}
+\label{tab:exponents}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Method / Regime & Exponent achieved & Status \\
+\midrule
+Dirac $\mathcal{D}(g)$: PF mode $PP/EE$ separation & Exponent $1$ ($c(X)\,\pi^*(X)$) & $c$: $0.209 \to 0.235$ at $X = 10^{12}$ \\
+Dirac $\mathcal{D}(g)$: cubic trace $\operatorname{Tr}(\mathcal{D}^3)$ & Exact ($\infty$, $EE/PE \equiv 0$) & Verified in Lean~4 (Thm.~\ref{thm:cubic}) \\
+Sieve $\theta$ or $(1-a)$ gain from $\mathcal{D}(g)$ alone & $0$ (parity-equivalent) & Needs $\Delta_{\max}$ lower bound \\
+Paper~6~\cite{Arzeno2026P6}: Wu double sieve ($\theta = 4/7$) & Prop.~$(1 - 1.738)$ in $r(p+2)$ & Unconditional (vs.\ $1.75$) \\
+Fractional 5-profile $H_2$ ($\theta = 1/2$) & $k = 3422$ (vs.\ $3438$) & Numerical certificate (Paper~8) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Lean 4 Formalization}
+
+All 16 theorems of this paper are formalized in \texttt{DiracGemeos.lean} (886 lines) and verified against Mathlib~\texttt{v4.32.2} using \texttt{lake env lean} with exit code $0$, zero warnings, zero \texttt{sorry}, and only the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}. Table~\ref{tab:lean} indexes the core declarations.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Summary of verified Lean~4 theorems in \texttt{DiracGemeos.lean} (0 \texttt{sorry}, standard axioms).}
+\label{tab:lean}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Lean~4 declaration & Mathematical content \\
+\midrule
+\texttt{liouville\_mul\_prime} & $\lambda(p n) = -\lambda(n)$ ($p$ prime, $n \neq 0$) \\
+\texttt{Dmult\_transpose}, \texttt{T2\_transpose}, \texttt{gamma5\_sq} & Self-adjointness of $\mathcal{D}_{\mathrm{mult}}, T_2$ and $\gamma_5^2 = I$ \\
+\texttt{chirality\_anticommute} & $\{\mathcal{D}_{\mathrm{mult}}, \gamma_5\} = 0$ (exact chirality) \\
+\texttt{eigenpair\_chiral\_symmetry} & $\mathcal{D}_{\mathrm{mult}} v = E v \Rightarrow \mathcal{D}_{\mathrm{mult}}(\gamma_5 v) = -E(\gamma_5 v)$ \\
+\texttt{trace\_Dmult\_pow\_odd} & $\operatorname{Tr}(\mathcal{D}_{\mathrm{mult}}^{2k+1}) = 0$ for all $k \in \mathbb{N}$ \\
+\texttt{T2\_eq\_diag\_add\_off}, \texttt{trace\_Dmult\_sq\_T2\_off\_zero} & $T_2 = T_2^{\mathrm{diag}} + T_2^{\mathrm{off}}$ and $\operatorname{Tr}(\mathcal{D}_{\mathrm{mult}}^2 T_2^{\mathrm{off}}) = 0$ \\
+\texttt{trace\_T2\_cube\_zero}, \texttt{trace\_Dmult\_T2\_sq\_zero} & $\operatorname{Tr}(T_2^3) = 0$ and $\operatorname{Tr}(\mathcal{D}_{\mathrm{mult}} T_2^2) = 0$ ($X_0 \ge 6$) \\
+\texttt{triangle\_classification} & All $\mathcal{D}_{\mathrm{mult}}^2 T_2$ triangles ($X_0 \ge 6$) are $PP$ ($\mathrm{V}$ or $\Lambda$) \\
+\texttt{trace\_D\_cube\_exact} & Exact cubic trace isolation formula~\eqref{eq:cubic_exact} \\
+\texttt{zero\_twins\_iff\_trace\_cube\_zero} & $\operatorname{Tr}(\mathcal{D}(g)^3) = 0 \iff$ no twins in $[X_0, X]$ \\
+\texttt{twin\_primes\_spectral\_equivalence} & Exact spectral equivalence of TPC \\
+\texttt{twin\_primes\_mul\_mod\_four} & $p(p+2) \equiv 3 \pmod 4$ ($\chi_4(p)\chi_4(p+2) = -1$) \\
+\texttt{metaplectic\_linear\_mean\_tie} & $((\ell-1)^2)^{-1}(\ell-1)^2 = 1$ ($\ell \ge 3$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{Arzeno2026P1}
+L.~Arzeno, \emph{Asymptotic Orthogonality, Spectral Constant $C_{\mathrm{diag}}$, and Parity Obstructions for Truncated Divisor Sums}, Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.24697941}{doi:10.5281/zenodo.24697941}.
+
+\bibitem{Arzeno2026P2}
+L.~Arzeno, \emph{Quasimodular Polynomial Floor, Hyperbolic Sierpi\'nski Zeros, and the Twin-Prime Detector $G(q)$}, Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.24697952}{doi:10.5281/zenodo.24697952}.
+
+\bibitem{Arzeno2026P4}
+L.~Arzeno, \emph{Kloosterman Moments in Lean~4 and Twin Primes in Base-10 Strips $k \cdot 10^N \pm 1$}, Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.24697963}{doi:10.5281/zenodo.24697963}.
+
+\bibitem{Arzeno2026P6}
+L.~Arzeno, \emph{Primorial-Blocked Quasimodular Zeros, Asymptotic Phase Horizons, and an Unconditional Band Gap for the Prime Detector $r(p+2)$ via Wu's Double Sieve}, Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.24716825}{doi:10.5281/zenodo.24716825}.
+
+\bibitem{AtiyahSinger1968}
+M.~F.~Atiyah and I.~M.~Singer, \emph{The index of elliptic operators: I}, Ann.\ of Math.\ \textbf{87} (1968), 484--530.
+
+\bibitem{Bombieri1976}
+E.~Bombieri, \emph{The asymptotic sieve}, Rend.\ Accad.\ Naz.\ XL (5) \textbf{1/2} (1975/76), 243--269.
+
+\bibitem{Chen1973}
+J.~R.~Chen, \emph{On the representation of a large even integer as the sum of a prime and the product of at most two primes}, Sci.\ Sinica \textbf{16} (1973), 157--176.
+
+\bibitem{Connes1999}
+A.~Connes, \emph{Trace formula in noncommutative geometry and the zeros of the Riemann zeta function}, Selecta Math.\ (N.S.) \textbf{5} (1999), 29--106.
+
+\bibitem{LiLiu2026}
+J.~Li and J.~Liu, \emph{Theorem $(1 + 1.9)$ on the Goldbach conjecture}, arXiv:2606.05224 (2026).
+
+\bibitem{OEISA007508}
+OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, sequence A007508 (number of twin prime pairs below $10^n$), \url{https://oeis.org/A007508}.
+
+\bibitem{Selberg1949}
+A.~Selberg, \emph{On elementary methods in prime number theory and their limitations}, Den 11te Skandinaviske Matematikerkongress, Trondheim (1949), 13--22.
+
+\bibitem{Tao2016}
+T.~Tao, \emph{The logarithmically averaged Chowla and Elliott conjectures for two-point correlations}, Forum Math.\ Pi \textbf{4} (2016), e8.
+
+\end{thebibliography}
+
+\end{document}
